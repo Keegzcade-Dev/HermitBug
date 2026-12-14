@@ -2,12 +2,15 @@
 
 Turns the Lethal Company Hoarding Bug into a hand-drawn hermit crab.
 
-## Features
-
-- Original 2D hermit crab art with separate front and back views
+## Features in v1
+- Original 2D hermit crab art with separate front 
 - Chirps like a little crab
 - Optional scuttle trail of hearts and stars
 - Flips upside down when it dies
+
+## Coming in v2
+- Better art and back views
+- More realistic dying mechanics
 
 ## Good to know
 
@@ -23,3 +26,5 @@ The trail is off by default. To turn it on, run the game once, set `ScuttleTrail
 Install with a mod manager such as r2modman or Thunderstore Mod Manager. BepInExPack is required.
 
 Manual install: put `HermitBug.dll` in `BepInEx/plugins/HermitBug/`.
+
+[Download on Thunderstore](https://thunderstore.io/c/lethal-company/p/Keegzcade/HermitBug/)
