@@ -1,0 +1,85 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>HermitBug</AssemblyName>
+    <LethalCompanyDir Condition="'$(LethalCompanyDir)' == ''">$(LETHAL_COMPANY_DIR)</LethalCompanyDir>
+  </PropertyGroup>
+
+  <!-- Look for BepInEx in the game folder first, then in mod manager profiles. -->
+  <PropertyGroup Condition="'$(BepInExDir)' == ''">
+    <BepInExDir Condition="Exists('$(LethalCompanyDir)\BepInEx\core\BepInEx.dll')">$(LethalCompanyDir)\BepInEx</BepInExDir>
+    <BepInExDir Condition="'$(BepInExDir)' == '' And Exists('$(APPDATA)\r2modmanPlus-local\LethalCompany\profiles\Default\BepInEx\core\BepInEx.dll')">$(APPDATA)\r2modmanPlus-local\LethalCompany\profiles\Default\BepInEx</BepInExDir>
+    <BepInExDir Condition="'$(BepInExDir)' == '' And Exists('$(APPDATA)\Thunderstore Mod Manager\DataFolder\LethalCompany\profiles\Default\BepInEx\core\BepInEx.dll')">$(APPDATA)\Thunderstore Mod Manager\DataFolder\LethalCompany\profiles\Default\BepInEx</BepInExDir>
+  </PropertyGroup>
+
+  <!--
+    Set LethalCompanyDir to your Lethal Company installation directory.
+    Example:
+      dotnet build -p:LethalCompanyDir="C:\\Program Files (x86)\\Steam\\steamapps\\common\\Lethal Company"
+  -->
+  <!-- PNGs in the assets folder are packed into the DLL. -->
+  <ItemGroup>
+    <EmbeddedResource Include="assets\*.png" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="BepInEx">
+      <HintPath>$(BepInExDir)\core\BepInEx.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>$(BepInExDir)\core\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>$(LethalCompanyDir)\Lethal Company_Data\Managed\Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>$(LethalCompanyDir)\Lethal Company_Data\Managed\UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>$(LethalCompanyDir)\Lethal Company_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <!-- The game's enemies are built on Unity Netcode. -->
+    <Reference Include="Unity.Netcode.Runtime">
+      <HintPath>$(LethalCompanyDir)\Lethal Company_Data\Managed\Unity.Netcode.Runtime.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <!-- Required for AudioClip. -->
+    <Reference Include="UnityEngine.AudioModule">
+      <HintPath>$(LethalCompanyDir)\Lethal Company_Data\Managed\UnityEngine.AudioModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <!-- Required for Texture2D.LoadImage. -->
+    <Reference Include="UnityEngine.ImageConversionModule">
+      <HintPath>$(LethalCompanyDir)\Lethal Company_Data\Managed\UnityEngine.ImageConversionModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+
+    <!-- Required by the plugin's UnityWebRequest audio-loading code. -->
+    <Reference Include="UnityEngine.UnityWebRequestModule">
+      <HintPath>$(LethalCompanyDir)\Lethal Company_Data\Managed\UnityEngine.UnityWebRequestModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UnityWebRequestAudioModule">
+      <HintPath>$(LethalCompanyDir)\Lethal Company_Data\Managed\UnityEngine.UnityWebRequestAudioModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <!-- Stop the build if any crab picture is missing. -->
+  <Target Name="CheckCrabArt" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('assets\front.png')" Text="Missing assets\front.png" />
+    <Error Condition="!Exists('assets\back.png')" Text="Missing assets\back.png" />
+    <Error Condition="!Exists('assets\front_angry.png')" Text="Missing assets\front_angry.png" />
+    <Error Condition="!Exists('assets\back_angry.png')" Text="Missing assets\back_angry.png" />
+  </Target>
+  <Target Name="CheckBepInEx" BeforeTargets="BeforeBuild">
+    <Error Condition="!Exists('$(BepInExDir)\core\BepInEx.dll')" Text="BepInEx not found. Install BepInExPack, or add -p:BepInExDir=&quot;path to your BepInEx folder&quot;" />
+  </Target>
+</Project>
